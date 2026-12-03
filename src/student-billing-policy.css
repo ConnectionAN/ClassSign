@@ -1,0 +1,28 @@
+.student-billing-policy {
+  border-block: 1px solid var(--line, #e9e0e6);
+  margin-block: .75rem;
+  padding-block: .75rem;
+}
+
+.student-billing-policy > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.student-billing-policy fieldset {
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+.student-billing-policy input,
+.student-billing-policy select,
+.student-billing-policy textarea {
+  max-inline-size: 100%;
+}
+
+.student-billing-policy .policy-note {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

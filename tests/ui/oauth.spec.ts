@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
-test('real SDK exchanges a code-only Google callback and bootstraps the new account',async({page})=>{
+test('real SDK exchanges a code-only Google callback and bootstraps the new account',async({page,baseURL})=>{
  let exchanged=false,bootstrapped=false;
  await page.route('https://classsign-test.invalid/**',async route=>{
   const url=new URL(route.request().url());let result:any=[];
-  if(url.pathname.endsWith('/authorize'))return route.fulfill({status:302,headers:{location:'http://127.0.0.1:4185/?code=fresh-code'}});
+  if(url.pathname.endsWith('/authorize'))return route.fulfill({status:302,headers:{location:new URL('/?code=fresh-code',baseURL).href}});
   if(url.pathname.endsWith('/token')){
    const body=route.request().postDataJSON();
    expect(body.auth_code).toBe('fresh-code');expect(body.code_verifier.length).toBeGreaterThan(40);exchanged=true;
@@ -21,16 +21,16 @@ test('real SDK exchanges a code-only Google callback and bootstraps the new acco
  await page.goto('/');await page.getByRole('button',{name:'使用 Google 帳號登入',exact:true}).click();
  await expect(page.getByRole('button',{name:'帳號管理',exact:false})).toBeVisible();
  expect(exchanged).toBe(true);expect(bootstrapped).toBe(true);
- await expect(page).toHaveURL('http://127.0.0.1:4185/');
+ await expect(page).toHaveURL(new URL('/',baseURL).href);
 });
-test('password and Google controls coexist; cancelled Google returns a safe retry message',async({page})=>{
- await page.route('https://classsign-test.invalid/auth/v1/authorize**',route=>route.fulfill({status:302,headers:{location:'http://127.0.0.1:4185/?error=access_denied&error_description=PROVIDER_PRIVATE_DETAIL'}}));
+test('password and Google controls coexist; cancelled Google returns a safe retry message',async({page,baseURL})=>{
+ await page.route('https://classsign-test.invalid/auth/v1/authorize**',route=>route.fulfill({status:302,headers:{location:new URL('/?error=access_denied&error_description=PROVIDER_PRIVATE_DETAIL',baseURL).href}}));
  await page.goto('/');
  await expect(page.getByRole('button',{name:'使用帳密登入'})).toBeVisible();
  await expect(page.getByLabel('密碼',{exact:true})).toHaveAttribute('autocomplete','current-password');
  await page.getByRole('button',{name:'使用 Google 帳號登入',exact:true}).click();
  await expect(page.getByRole('status')).toContainText('未完成');
- await expect(page).toHaveURL('http://127.0.0.1:4185/');
+ await expect(page).toHaveURL(new URL('/',baseURL).href);
  await expect(page.getByText('PROVIDER_PRIVATE_DETAIL')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'使用帳密登入'})).toBeEnabled();
 });

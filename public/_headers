@@ -10,3 +10,9 @@
 /index.html
   Cache-Control: no-store
 
+/app-version.json
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/service-worker.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+  Service-Worker-Allowed: /

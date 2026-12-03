@@ -21,7 +21,7 @@ test('student folder schedules: exact next class, atomic recurring edits and arc
  const future=add(today,14),base=add(future,(8-new Date(future+'T00:00:00Z').getUTCDay())%7);
  await as(admin);await rpc({action:'student',name:'學生',fee:800});const sid=(await rows('select id from public.students'))[0].id;
  const sign='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB',lid=randomUUID();await rpc({action:'lesson',student:sid,id:lid,day:'2020-01-01',actualFee:800,expectedFee:800,feeConfirmed:true,teacher:sign,learner:sign});
- const signed=(await rows('select * from public.lessons'))[0];
+ const signed=(await rows('select * from public.lesson_records'))[0];
  await rpc({action:'slot',student:sid,starts:base,ends:add(base,1000),weekday:1,minute:540});
  let summary=await rpc({action:'student_schedule',student:sid});const slot=summary.slots[0];assert.equal(summary.next.day,base);assert.equal(summary.next.source,'regular');
  let cal=await rpc({action:'calendar',from:base,to:add(base,20)});const first=cal.sessions.find(c=>c.day===base),third=cal.sessions.find(c=>c.day===add(base,14));
@@ -47,7 +47,7 @@ test('student folder schedules: exact next class, atomic recurring edits and arc
   assert.equal((await rows('select ends::text from public.weekly_slots where id=$1',[slot.id]))[0].ends,add(base,6));
   assert.equal((await rows('select status from public.class_sessions where id=$1',[third.id]))[0].status,'planned');
   assert.equal((await rows('select status from public.class_sessions where slot=$1 and original_day=$2',[slot.id,add(base,7)]))[0].status,'cancelled');
-  assert.deepEqual((await rows('select * from public.lessons'))[0],signed);
+  assert.deepEqual((await rows('select * from public.lesson_records'))[0],signed);
   cal=await rpc({action:'calendar',from:add(base,7),to:add(base,13)});assert.ok(cal.sessions.some(c=>c.day===add(base,10)&&c.minute===840&&c.status==='planned'));
   summary=await rpc({action:'student_schedule',student:sid});assert.ok(summary.slots.some(w=>w.weekday===4&&w.minute===840));
  });
@@ -60,7 +60,7 @@ test('student folder schedules: exact next class, atomic recurring edits and arc
  await t.test('archive cancels future moves and makeups, stops pending requests, and restore does not revive them',async()=>{
   await rpc({action:'archive',student:sid});assert.equal((await rows("select count(*)::int n from public.class_sessions where student=$1 and status='planned' and day>=$2",[sid,today]))[0].n,0);
   assert.equal((await rows('select count(*)::int n from public.class_sessions where student=$1 and needs_makeup',[sid]))[0].n,0);
-  assert.deepEqual(await rpc({action:'student_schedule',student:sid}),{slots:[],next:null});assert.deepEqual((await rows('select * from public.lessons'))[0],signed);
+  assert.deepEqual(await rpc({action:'student_schedule',student:sid}),{slots:[],next:null});assert.deepEqual((await rows('select * from public.lesson_records'))[0],signed);
   await rpc({action:'archive',student:sid});assert.deepEqual(await rpc({action:'student_schedule',student:sid}),{slots:[],next:null});
   await assert.rejects(rpc({action:'replace_slot',student:sid,slot:slot.id,starts:today,weekday:1,minute:540,duration:60}),/生效日期/);
  });

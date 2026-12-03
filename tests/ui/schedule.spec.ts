@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
 const sid='11111111-1111-4111-8111-111111111111',cid='22222222-2222-4222-8222-222222222222';
 const initial={id:cid,student:sid,slot:'weekly',original_day:'2026-10-31',day:'2026-10-31',minute:540,duration:60,estimated_fee:1000,status:'planned',needs_makeup:false,original:null};
-async function setup(page:Page,makeup=false,legacyZero=false){
+async function setup(page:Page,makeup=false,legacyZero=false,singleRate?:number){
  const calls:Record<string,any>[]=[];let sessions=[{...initial,estimated_fee:legacyZero?0:initial.estimated_fee,original:makeup?'original-session':null}],lessons:Record<string,any>[]=legacyZero?[{id:'historic',student:sid,day:'2026-10-30',fee:400,original_fee:0,fee_source:'signing_rate',voided:null,created:'2026-10-30'}]:[];
  await page.clock.install({time:new Date('2026-10-31T02:00:00Z')});
  await page.addInitScript(()=>{
@@ -14,6 +14,8 @@ async function setup(page:Page,makeup=false,legacyZero=false){
   if(url.pathname.endsWith('/teacher_access'))result={user_id:'teacher'};
   if(url.pathname.endsWith('/students'))result=[{id:sid,name:'測試學生',fee:1200,active:1,created:'2026-10-01'}];
   if(url.pathname.endsWith('/lesson_records'))result=lessons;
+  if(url.pathname.endsWith('/rpc/single_billing_action')&&route.request().postDataJSON().b.action==='quote')
+   result=singleRate===undefined?{per_lesson:false}:{per_lesson:true,amount:singleRate,token:'rate-version'};
   if(url.pathname.endsWith('/rpc/studio_action')){
    const b=route.request().postDataJSON().b;calls.push(b);
    if(b.action==='calendar')result={sessions:sessions.filter(c=>c.day>=b.from&&c.day<=b.to),slots:[],pending:sessions.filter(c=>c.status==='leave'&&c.needs_makeup),makeups:makeup?sessions.filter(c=>c.status==='planned'):[],origins:makeup?[{...initial,id:'original-session',day:'2026-10-17',status:'leave',needs_makeup:true}]:[],events:[]};
@@ -72,6 +74,20 @@ test('scheduled signature hides tuition and saves the scheduled fee without a ch
  await expect(page.getByText('本月已完成',{exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:'學生資料夾',exact:false}).click();
  await expect(page.getByText('本月已完成').locator('..')).toContainText('1');
+});
+test('single lesson signature confirms the changed rate and offers collection',async({page})=>{
+ const calls=await setup(page,false,false,1250);
+ await page.getByRole('button',{name:/09:00–10:00/}).click();
+ await page.getByRole('button',{name:'開啟師生簽到'}).click();
+ const fee=page.getByRole('checkbox',{name:/確認本堂費率.*1,250.*排課預估.*1,000/});
+ await expect(fee).toBeVisible();
+ await ink(page,'老師簽名');await ink(page,'學生／家長簽名');
+ const submit=page.getByRole('button',{name:'確認雙方簽署並儲存'});
+ await expect(submit).toBeDisabled();
+ await fee.check();
+ await submit.click();
+ await expect.poll(()=>calls.find(c=>c.action==='lesson')).toMatchObject({actualFee:1250,feeToken:'rate-version'});
+ await expect(page.getByRole('button',{name:'前往單堂帳款'})).toBeVisible();
 });
 test('mobile calendar scrolls inside its container',async({page})=>{
  await page.setViewportSize({width:390,height:844});await setup(page);
