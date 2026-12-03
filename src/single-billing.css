@@ -1,0 +1,38 @@
+.single-billing-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+}
+
+.single-billing-fields > label {
+  min-inline-size: 0;
+}
+
+.single-billing input,
+.single-billing select,
+.single-billing textarea {
+  max-inline-size: 100%;
+}
+
+.single-billing-line {
+  align-items: center;
+  border-block-end: 1px solid var(--line, #e9e0e6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding-block: .5rem;
+}
+
+.single-billing fieldset {
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+
+.single-billing-receipt {
+  margin-block: .5rem;
+  overflow-wrap: anywhere;
+}

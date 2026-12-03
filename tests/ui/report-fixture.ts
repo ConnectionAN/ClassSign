@@ -1,5 +1,5 @@
 export const student={id:'s',name:'測試學生－長姓名與歷史資料',fee:800,active:1};
-export async function setup(page:any,fail=false,advance=false){
+export async function setup(page:any,fail=false,advance=false,snapshot?:any){
  await page.clock.install({time:new Date('2026-10-31T02:00:00Z')});
  await page.addInitScript(()=>{const payload=btoa(JSON.stringify({sub:'teacher',exp:2000000000,role:'authenticated'}));localStorage.setItem('sb-classsign-test-auth-token',JSON.stringify({access_token:'eyJhbGciOiJIUzI1NiJ9.'+payload+'.test',refresh_token:'test',expires_at:2000000000,token_type:'bearer',user:{id:'teacher',email:'teacher@example.com',app_metadata:{},user_metadata:{},aud:'authenticated'}}))});
  const invoice={id:'v',student:'s',student_name:'測試學生',month:'2026-10-01',state:'issued',total:3200,paid:2000};
@@ -23,7 +23,7 @@ export async function setup(page:any,fail=false,advance=false){
   if(path.endsWith('/rpc/report_snapshot')){
    queries.push(route.request().postDataJSON());
    if(fail){await route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:'report_snapshot does not exist'})});return}
-   result=data;
+   result=snapshot??data;
   }
   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(result)});
  });

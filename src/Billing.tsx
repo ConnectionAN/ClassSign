@@ -7,8 +7,8 @@ type Invoice={id:string;student:string;student_name:string;month:string;state:st
 type Item={id:string;invoice:string;kind:string;label:string;amount:number;material:string|null;adjustment:string|null;posted:boolean;snapshot:any};
 type Material={id:string;student:string;name:string;purchased:string;quantity:number;unit_price:number;notes:string;cancelled:boolean};
 type Payment={id:string;invoice:string;amount:number;method:string;day:string;notes:string;reverses:string|null;actor:string};
-type Data={invoices:Invoice[];items:Item[];materials:Material[];payments:Payment[];adjustments:any[];audit:any[];pending:any[];exclusions:any[]};
-const empty:Data={invoices:[],items:[],materials:[],payments:[],adjustments:[],audit:[],pending:[],exclusions:[]};
+type Data={invoices:Invoice[];items:Item[];materials:Material[];payments:Payment[];adjustments:any[];audit:any[];pending:any[];exclusions:any[];single_materials:Record<string,{state:string;amount:number;paid:number}>};
+const empty:Data={invoices:[],items:[],materials:[],payments:[],adjustments:[],audit:[],pending:[],exclusions:[],single_materials:{}};
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const money=(n:number)=>new Intl.NumberFormat('zh-TW',{style:'currency',currency:'TWD',maximumFractionDigits:0}).format(n);
 const status=(v:Invoice)=>v.state==='void'?'已作廢':v.state==='draft'?'草稿':v.paid>=v.total?'已結清':v.paid>0?'部分收款':'已開立';
@@ -43,7 +43,15 @@ export default function Billing({students,student,initialTarget}:{students:Stude
  const visibleInvoices=matchingInvoices.filter(v=>(v.state==='void')===(folder==='void')&&(folder==='void'||!state||status(v)===state));
  const voidAudit=inv?.state==='void'?data.audit.find(a=>a.entity===inv.id&&a.action==='void'):undefined;
  function changeFolder(next:'active'|'void'){setFolder(next);setSelected('');setState('');setReason('');setAmount('');setNotice('')}
- const materialState=(m:Material)=>{if(m.cancelled)return '已取消';const item=data.items.find(i=>i.material===m.id&&i.posted);if(!item)return '待代收';const v=data.invoices.find(x=>x.id===item.invoice);return v&&v.paid>=v.total?'已收款':'已列帳／待繳款'};
+ const materialState=(m:Material)=>{
+  if(m.cancelled)return '已取消';
+  const single=data.single_materials[m.id];
+  if(single)return single.state==='correction'?'單堂待更正':single.paid>=single.amount?'單堂已結清':single.paid>0?'單堂部分收款':'單堂待收款';
+  const item=data.items.find(i=>i.material===m.id&&i.posted);
+  if(!item)return '待代收';
+  const v=data.invoices.find(x=>x.id===item.invoice);
+  return v&&v.paid>=v.total?'已收款':'已列帳／待繳款';
+ };
  const materials=data.materials.filter(m=>m.student===student);
  const credit=(id:string)=>data.adjustments.filter(a=>a.student===id).reduce((sum,a)=>sum+Number(a.amount)+data.items.filter(i=>i.adjustment===a.id&&i.posted).reduce((n,i)=>n+Number(i.amount),0),0);
  const outstanding=(id:string,exclude?:string)=>data.invoices.filter(v=>v.student===id&&v.state==='issued'&&v.id!==exclude).reduce((sum,v)=>sum+Number(v.total)-Number(v.paid),0);

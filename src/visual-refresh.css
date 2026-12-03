@@ -448,11 +448,20 @@
  .reports .metrics small{color:#68616D}.report-note{padding:14px 16px;background:#F7F8FB;border-radius:10px;line-height:1.9;font-size:13px}
  .report-print>p{line-height:1.9;font-size:13px}
  .reports .report-table{border:1px solid var(--line);border-radius:12px;margin-top:12px}
+ .reports .report-overview .report-table table{min-width:0}
  .reports th{background:#F7F8FB;color:#68616D;font-weight:700;white-space:nowrap}
  .reports td{color:var(--ink);line-height:1.7}.reports tbody tr:last-child td{border-bottom:0}
  .reports tbody tr:hover{background:#FCF7FA}.reports .report-number{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  .reports .ui-status{color:var(--brand-ink);background:var(--brand-soft);font-size:12px;white-space:normal}
  .reports .empty,.report-feedback{padding:30px 16px;background:#F7F8FB;color:#68616D;border-radius:12px;text-align:center}
+}
+
+@media screen and (min-width:768px) and (max-width:1023px){
+ .reports .report-integrated-wide .report-table{display:none}
+ .reports .report-integrated-wide .mobile-report-details{display:block}
+ .reports .report-integrated-wide .mobile-report-card{border:1px solid var(--line);margin-block:12px}
+ .reports .report-integrated-wide .mobile-report-card p{display:flex;gap:16px;justify-content:space-between}
+ .reports .report-integrated-wide .mobile-report-card strong{text-align:right}
 }
 @media screen and (width < 768px){
  .mobile-app .reports{padding:0;border:0;background:none}
@@ -527,3 +536,9 @@
  .billing .billing-search-empty{margin:-8px 0 16px;padding:10px 12px;background:var(--brand-soft);color:var(--brand-ink);border-radius:8px;font-size:13px;overflow-wrap:anywhere}
 }
 @media screen and (width < 768px){.mobile-app .billing .filters>.billing-student-search{flex:1 1 100%;min-width:0}.billing .billing-search-popup{max-height:240px}}
+
+/* Keep tablet weeks on the page scroll when the sidebar is collapsed. */
+@media screen and (min-width:768px) and (max-width:1366px), screen and (min-width:768px) and (pointer:coarse) {
+ .app.sidebar-collapsed .calendar.week {height:auto}
+ .app.sidebar-collapsed .calendar.week>section {height:auto;min-height:220px;overflow:visible}
+}

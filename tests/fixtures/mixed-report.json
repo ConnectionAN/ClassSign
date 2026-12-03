@@ -1,0 +1,39 @@
+{
+  "generated_at": "2027-01-02T00:00:00Z",
+  "has_single": true,
+  "students": [
+    {"id":"monthly","name":"月繳學生","active":1},
+    {"id":"single","name":"單堂學生","active":1}
+  ],
+  "invoices": [{"id":"bag","student":"monthly","student_name":"月繳學生","month":"2026-11-01","state":"issued"}],
+  "items": [
+    {"invoice":"bag","amount":1300,"posted":true,"kind":"tuition","source_session":"monthly-class","material":null,"adjustment":null},
+    {"invoice":"bag","amount":300,"posted":true,"kind":"material","material":"monthly-book","adjustment":null}
+  ],
+  "payments": [{"id":"advance","invoice":"bag","amount":1600,"day":"2026-10-31","method":"cash","reverses":null,"notes":"提前收款"}],
+  "adjustments": [],
+  "materials": [
+    {"id":"monthly-book","student":"monthly","name":"月繳教材","purchased":"2026-11-07","quantity":1,"unit_price":300,"cancelled":false,"billing_mode":"monthly"},
+    {"id":"book","student":"single","name":"單堂教材","purchased":"2026-11-10","quantity":1,"unit_price":350,"cancelled":false,"billing_mode":"per_lesson"}
+  ],
+  "lessons": [
+    {"id":"monthly-sign","student":"monthly","day":"2026-11-03","fee":1300,"session":"monthly-class","voided":null,"billing_mode":"monthly","schedule_source":"fixed","billing_session":"monthly-class"},
+    {"id":"nov-sign","student":"single","day":"2026-11-11","fee":800,"session":"nov-class","voided":null,"billing_mode":"per_lesson","schedule_source":"appointment","billing_session":"nov-class"},
+    {"id":"dec-sign","student":"single","day":"2026-12-02","fee":800,"session":"dec-class","voided":null,"billing_mode":"per_lesson","schedule_source":"makeup","billing_session":"original-class"}
+  ],
+  "sessions": [
+    {"id":"monthly-class","student":"monthly","day":"2026-11-03","status":"signed","original":null,"slot":"slot","needs_makeup":false,"billing_mode":"monthly","schedule_source":"fixed"},
+    {"id":"nov-class","student":"single","day":"2026-11-11","status":"signed","original":null,"slot":null,"needs_makeup":false,"billing_mode":"per_lesson","schedule_source":"appointment"},
+    {"id":"dec-class","student":"single","day":"2026-12-02","status":"signed","original":"original-class","slot":null,"needs_makeup":false,"billing_mode":"per_lesson","schedule_source":"makeup"}
+  ],
+  "pending": [],
+  "single_receivables": [
+    {"id":"nov-charge","student":"single","lesson_id":"nov-sign","material_id":null,"recognition_day":"2026-11-11","amount":800,"state":"active","label":null,"schedule_mode":"appointment","audit":[{"action":"issue_lesson","reason":null,"created_at":"2026-11-11T01:00:00Z"}]},
+    {"id":"book-charge","student":"single","lesson_id":null,"material_id":"book","recognition_day":"2026-11-10","amount":350,"state":"active","label":"單堂教材","schedule_mode":null,"audit":[]},
+    {"id":"dec-charge","student":"single","lesson_id":"dec-sign","material_id":null,"recognition_day":"2026-12-02","amount":800,"state":"active","label":null,"schedule_mode":"fixed","audit":[]}
+  ],
+  "single_transactions": [
+    {"id":"combined","student":"single","amount":1200,"method":"transfer","day":"2026-12-05","notes":"合併收款","reverses":null,"reversal_reason":null,
+      "allocations":[{"receivable_id":"nov-charge","amount":800},{"receivable_id":"book-charge","amount":200},{"receivable_id":"dec-charge","amount":200}]}
+  ]
+}

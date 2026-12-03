@@ -2,7 +2,49 @@ import {PGlite} from '@electric-sql/pglite';
 import {readFileSync,readdirSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {buildReports,periodRange,csvText} from '../src/reportModel.ts';
+import {buildIntegratedReports,buildReports,periodRange,csvText} from '../src/reportModel.ts';
+test('mixed reports separate recognition month, actual receipt dates, materials and completed classes',()=>{
+ const data=JSON.parse(readFileSync(new URL('./fixtures/mixed-report.json',import.meta.url),'utf8'));
+ const filters={from:'2026-11-01',to:'2026-11-30',student:'',status:'',materialBasis:'purchase'};
+ const report=(overrides={},mode='')=>buildIntegratedReports(data,{...filters,...overrides},mode);
+ const nov=report();
+ assert.deepEqual(nov.singleSummary,{due:1150,allocated:1000,outstanding:150,cash:1000,priorDebt:0});
+ assert.equal(nov.summary.due,2750);
+ assert.equal(nov.summary.cash,2600);
+ assert.equal(nov.receiptTotal,0);
+ assert.deepEqual(nov.materials.map(m=>[m.state,m.paid,m.balance]),[
+  ['整張學費袋結清',null,null],['單堂教材部分收款',200,150],
+ ]);
+ assert.equal(nov.course.completed,2);
+ assert.equal(nov.course.paid,2);
+ assert.equal(nov.course.taught,2100);
+ const dec=report({from:'2026-12-01',to:'2026-12-31'});
+ assert.equal(dec.summary.due,800);
+ assert.equal(dec.summary.cash,200);
+ assert.equal(dec.summary.priorDebt,150);
+ assert.equal(dec.receipts.length,1);
+ assert.equal(dec.receipts[0].period,'2026-11、2026-12');
+ assert.equal(dec.receipts[0].parts.length,3);
+ assert.equal(dec.receiptTotal,1200);
+ assert.equal(dec.course.completed,1);
+ assert.equal(dec.course.paid,0);
+ assert.equal(dec.course.makeup,1);
+ assert.equal(report({from:'2026-12-01',to:'2026-12-31',status:'partial'}).receiptTotal,1200);
+ assert.equal(report({from:'2026-12-01',to:'2026-12-31',student:'monthly'}).receiptTotal,0);
+ assert.equal(report({from:'2026-10-01',to:'2026-10-31'},'monthly').receiptTotal,1600);
+ assert.equal(report({},'monthly').summary.due,1600);
+ assert.equal(report({},'monthly').course.completed,1);
+ assert.equal(report({},'per_lesson').summary.due,1150);
+ assert.equal(report({from:'2026-11-11',to:'2026-11-11'},'per_lesson').summary.due,800);
+ assert.equal(report({from:'2026-11-11',to:'2026-11-11'},'per_lesson').summary.cash,1000);
+ const original=data.single_transactions[0];
+ data.single_transactions.push({...original,id:'reversal',amount:-1200,day:'2027-01-02',reverses:original.id,
+  reversal_reason:'更正',allocations:original.allocations.map(item=>({...item,amount:-item.amount}))});
+ assert.equal(report().summary.outstanding,1150);
+ assert.equal(report().summary.cash,1600);
+ assert.equal(report({from:'2027-01-01',to:'2027-01-31'}).receiptTotal,-1200);
+ assert.equal(report({from:'2026-12-01',to:'2027-01-31'}).receipts.length,2);
+});
 test('October 31 advance receipt of 2850 belongs to November; refunds and filters follow the same cohort',()=>{
  const d={students:[{id:'s',name:'跨月預繳學生',active:1}],invoices:[{id:'v',student:'s',student_name:'跨月預繳學生',month:'2026-11-01',state:'issued'}],
   items:[{invoice:'v',amount:2850,posted:true}],payments:[{id:'p',invoice:'v',day:'2026-10-31',amount:2850,method:'transfer',reverses:null}],

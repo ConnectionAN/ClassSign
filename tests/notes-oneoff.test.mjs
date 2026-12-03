@@ -24,7 +24,7 @@ test('notes and one-off signatures use authorized, atomic and idempotent operati
  const sign='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB';
  const b={action:'oneoff_lesson',student:sid,id:randomUUID(),day,minute:540,duration:60,teacher:sign,learner:sign,actualFee:0};
  await rpc(b);await rpc(b);
- let lessons=(await db.query('select * from public.lessons')).rows;assert.equal(lessons.length,1);assert.equal(lessons[0].fee,800);assert.equal(lessons[0].session,b.id);
+ let lessons=(await db.query('select id,fee,session from public.lessons')).rows;assert.equal(lessons.length,1);assert.equal(lessons[0].fee,800);assert.equal(lessons[0].session,b.id);
  assert.equal((await db.query('select status from public.class_sessions')).rows[0].status,'signed');
  await assert.rejects(rpc({...b,minute:600}),/識別碼/);
  await assert.rejects(rpc({...b,id:randomUUID(),minute:570}),/重疊/);
