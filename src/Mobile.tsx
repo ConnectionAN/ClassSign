@@ -8,3 +8,5 @@ export function MobileStudentTabs({value,onChange}:{value:string;onChange:(v:str
 export function MobilePane({mobile,visible,children}:{mobile:boolean;visible:boolean;children:React.ReactNode}){return <div className={mobile&&!visible?'mobile-pane-hidden':'student-pane'}>{children}</div>}
 
 export function MobileReportSection({title,children}:{title:string;children:React.ReactNode}){const mobile=useMobile();return mobile?<details className="mobile-report-controls"><summary>{title}</summary>{children}</details>:<>{children}</>}
+
+export function MobileSignSteps({step,teacher,learner,onChange}:{step:number;teacher:boolean;learner:boolean;onChange:(step:number)=>void}){return <nav className="mobile-sign-steps sign-stepper" aria-label="簽名步驟">{[{label:"老師簽名",ready:teacher},{label:"學生／家長",ready:learner}].map(({label,ready},index)=><button key={label} type="button" aria-pressed={step===index} onClick={()=>onChange(index)}><span className="sign-step-number" aria-hidden="true">{index+1}</span><span>{label}<small>{ready?"已簽名":step===index?"進行中":"待簽名"}</small></span></button>)}</nav>}

@@ -1,3 +1,4 @@
+import './materials-polish.css';
 import {useEffect,useId,useRef,useState} from 'react';
 import {supabase} from './client';
 import {billingStudentSuggestions,matchesStudentKeyword} from './billingStudentSearch';
@@ -52,18 +53,26 @@ export default function Billing({students,student,initialTarget}:{students:Stude
   const v=data.invoices.find(x=>x.id===item.invoice);
   return v&&v.paid>=v.total?'已收款':'已列帳／待繳款';
  };
+ const materialTone=(s:ReturnType<typeof materialState>)=>s==='已取消'?'cancelled':s==='單堂已結清'||s==='已收款'?'signed':s==='單堂部分收款'?'partial':s==='待代收'||s==='單堂待更正'?'draft':'planned';
  const materials=data.materials.filter(m=>m.student===student);
  const credit=(id:string)=>data.adjustments.filter(a=>a.student===id).reduce((sum,a)=>sum+Number(a.amount)+data.items.filter(i=>i.adjustment===a.id&&i.posted).reduce((n,i)=>n+Number(i.amount),0),0);
  const outstanding=(id:string,exclude?:string)=>data.invoices.filter(v=>v.student===id&&v.state==='issued'&&v.id!==exclude).reduce((sum,v)=>sum+Number(v.total)-Number(v.paid),0);
  return <section className={student?'billing-materials':'billing records'} aria-label={student?'教材紀錄':'學費袋與收款管理'}>
  {error&&<p className="alert" role="alert">{error}</p>}
  {!loaded&&!error&&<p>讀取帳務資料…</p>}
- {student?<><h3>教材紀錄</h3><p>待代收 {money(materials.filter(m=>materialState(m)==='待代收').reduce((n,m)=>n+m.quantity*m.unit_price,0))} · 結轉抵扣 {money(credit(student))} · 未收款 {money(outstanding(student))}</p>
- <details><summary>＋ 登記購入教材</summary><form onSubmit={e=>{e.preventDefault();send({action:'material',student,id:materialId,name,purchased,quantity:Number(quantity),unit_price:Number(price),notes},()=>{setName('');setPrice('');setNotes('');setQuantity('1');setMaterialId(crypto.randomUUID())})}}>
- <label>教材名稱<input required maxLength={120} value={name} onChange={e=>setName(e.target.value)}/></label><label>購入日期<input required type="date" value={purchased} onChange={e=>setPurchased(e.target.value)}/></label>
- <div className="filters"><label>數量<input required type="number" min="1" max="10000" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label><label>單價（TWD）<input required type="number" min="0" max="1000000" step="1" value={price} onChange={e=>setPrice(e.target.value)}/></label></div>
- <label>備註<textarea maxLength={500} value={notes} onChange={e=>setNotes(e.target.value)}/></label><p>小計 {money(Number(quantity)*Number(price))}，下次產生學費袋時自動帶入。</p><button className="primary" disabled={busy}>儲存教材</button></form></details>
- {materials.map(m=><div className="lesson" key={m.id}><span><strong>{m.name} · {money(m.quantity*m.unit_price)}</strong><small>{m.purchased} · {m.quantity} × {money(m.unit_price)} · {materialState(m)} {m.notes}</small></span>{materialState(m)==='待代收'&&<button disabled={busy} onClick={()=>{const r=window.prompt('取消教材原因（更正請取消後重新登記）');if(r?.trim())send({action:'cancel_material',student,id:m.id,reason:r})}}>取消登記</button>}</div>)}
+ {student?<><div className="materials-heading"><div><p className="eyebrow">MATERIALS / 教材管理</p><h3>教材紀錄</h3><p className="materials-intro">登記教材購入，查看代收進度與歷史紀錄。</p></div></div>
+ <dl className="materials-summary" aria-label="教材與月繳摘要"><div><dt>待代收教材</dt><dd>{money(materials.filter(m=>materialState(m)==='待代收').reduce((n,m)=>n+m.quantity*m.unit_price,0))}</dd></div><div><dt>月繳結轉抵扣</dt><dd>{money(credit(student))}</dd></div><div><dt>月繳學費袋未收</dt><dd>{money(outstanding(student))}</dd></div></dl>
+ <details className="materials-register"><summary><span className="materials-add" aria-hidden="true">＋</span><span><strong>登記購入教材</strong><small>填寫教材、日期及金額</small></span><span className="materials-chevron" aria-hidden="true">⌄</span></summary>
+ <form aria-label="登記購入教材" onSubmit={e=>{e.preventDefault();send({action:'material',student,id:materialId,name,purchased,quantity:Number(quantity),unit_price:Number(price),notes},()=>{setName('');setPrice('');setNotes('');setQuantity('1');setMaterialId(crypto.randomUUID())})}}>
+ <div className="materials-fields"><label>教材名稱<input required maxLength={120} value={name} onChange={e=>setName(e.target.value)}/></label><label>購入日期<input required type="date" value={purchased} onChange={e=>setPurchased(e.target.value)}/></label>
+ <label>數量<input required type="number" inputMode="numeric" min="1" max="10000" step="1" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label><label>單價（TWD）<input required type="number" inputMode="numeric" min="0" max="1000000" step="1" value={price} onChange={e=>setPrice(e.target.value)}/></label></div>
+ <label>備註（選填）<textarea maxLength={500} value={notes} onChange={e=>setNotes(e.target.value)}/></label>
+ <div className="materials-submit"><div><span>教材小計</span><strong>{money(Number(quantity)*Number(price))}</strong></div><button className="primary" disabled={busy}>儲存教材</button></div><p className="materials-help">教材將依購入日適用的收費方式列帳。</p>
+ </form></details>
+ <div className="materials-history"><div className="materials-history-heading"><h4>購入紀錄</h4><span>{materials.length} 筆</span></div>
+ {loaded&&materials.length===0&&<p className="materials-empty">目前沒有教材購入紀錄。可從上方新增第一筆教材。</p>}
+ {materials.length>0&&<ul className="materials-list">{materials.map(m=>{const state=materialState(m);return <li key={m.id}><div className="materials-item-main"><div><strong className="materials-name">{m.name}</strong><p><time dateTime={m.purchased}>{m.purchased}</time><span aria-hidden="true"> · </span>{m.quantity} 件 × {money(m.unit_price)}</p></div><div className="materials-item-end"><span className="materials-amount">{money(m.quantity*m.unit_price)}</span><StatusBadge tone={materialTone(state)}>{state}</StatusBadge></div></div>{m.notes&&<p className="materials-note">{m.notes}</p>}{state==='待代收'&&<button type="button" className="materials-cancel" disabled={busy} onClick={()=>{const r=window.prompt('取消教材原因（更正請取消後重新登記）');if(r?.trim())send({action:'cancel_material',student,id:m.id,reason:r})}}>取消登記<span className="materials-sr-only">：{m.name}</span></button>}</li>})}</ul>}
+ </div>
  </>:<><SectionHeading eyebrow="BILLING / 學費管理" title="學費袋與收款管理" description="按預定課程預收；正式開立後保留明細。舊欠款保留在原學費袋，避免重複計入新一期。"/>
  <form className="filters billing-create no-print" onSubmit={e=>{e.preventDefault();send({action:'draft',student:sid,month:month+'-01'})}}><label>收費月份<input required type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label><label>學生<select aria-label="學生" required value={sid} onChange={e=>setSid(e.target.value)}><option value="">選擇學生</option>{students.filter(s=>s.active).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><button disabled={busy||!loaded} className="primary">產生／重算草稿</button></form>
 
