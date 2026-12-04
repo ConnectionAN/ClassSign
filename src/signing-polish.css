@@ -1,0 +1,55 @@
+/* Signing only: the original responsive canvas heights and pointer behavior remain unchanged. */
+.signing-dialog{--sign-accent:#CD76AC;--sign-ink:#4d2940;--sign-muted:#695b66;--sign-border:#ead8e5;--sign-panel:#fcf8fb}
+.dialog.signing-dialog .sign-context{padding:14px 16px;margin:0 0 17px;background:var(--sign-panel);border:1px solid var(--sign-border);border-radius:14px}
+.sign-context-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sign-context-heading>span{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#f3e5ef;color:#794a6a}
+.sign-context-heading svg{width:18px;height:18px}
+.signing-dialog .sign-context h3,.signing-dialog .sign-section-heading h3{margin:0;font-size:14px;color:var(--sign-ink)}
+.sign-context-heading p,.sign-context-note{margin:3px 0 0;color:var(--sign-muted);font-size:12px;line-height:1.45}
+.sign-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px 12px;align-items:start}
+.sign-fields label,.sign-student>span,.sign-scheduled-time>span{font-size:12px;color:var(--sign-muted);font-weight:650}
+.sign-fields input,.sign-fields select{margin:4px 0 0;background:#fff;min-width:0}
+.sign-fields input:disabled{opacity:1;color:var(--sign-ink);background:#fff}
+.sign-student,.sign-scheduled-time{display:grid;gap:4px;min-width:0}
+.sign-student strong,.sign-scheduled-time strong{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere;border:1px solid var(--sign-border);border-radius:9px;background:#fff;padding:8px 12px;color:var(--sign-ink);font-size:14px}
+.sign-context-note{margin-top:8px}
+.signing-dialog .sign-fee-check{margin-top:10px;padding:9px 10px;border:1px solid var(--sign-border);border-radius:9px;background:#fff;color:var(--sign-ink);font-size:13px}
+.sign-section-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sign-section-heading>span{color:var(--sign-muted);font-size:12px}
+.signing-dialog .sign-grid{margin:10px 0 14px;gap:12px}
+.signing-dialog .signature{padding:10px 12px;border:1px solid var(--sign-border);border-radius:12px}
+.signing-dialog .signature[data-signed=true]{border-color:#c59cb8}
+.sign-pad-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.sign-pad-heading>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.signing-dialog .sign-pad-heading strong{color:var(--sign-ink);font-size:14px}
+.sign-pad-status{border-radius:999px;padding:3px 8px;background:#f1edf0;color:#625461;font-size:11px;font-weight:700}
+.signature[data-signed=true] .sign-pad-status{background:#e9f3ed;color:#346146}
+.signing-dialog .sign-clear{flex:none;color:#754067;font-size:12px;padding:6px 9px;min-height:40px;border:1px solid var(--sign-border);border-radius:8px;background:#fff}
+.signing-dialog .signature canvas{border:1px solid #e6d9e3;border-radius:8px;background:linear-gradient(to bottom,#fff 90%,#eee3eb 90%,#eee3eb calc(90% + 1px),#fff calc(90% + 1px))}
+.sign-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sign-border);gap:12px;padding-top:12px}
+.sign-save-status{display:grid;gap:2px;min-width:0;color:var(--sign-ink);font-size:13px}
+.signing-dialog .sign-save-status small{color:var(--sign-muted);font-size:12px}
+.sign-actions{display:flex;gap:8px;flex:none}
+.signing-dialog .sign-actions .full{margin:0}
+.signing-dialog .sign-actions .primary:not(:disabled){background:#81406c;border-color:#81406c}
+@media(width < 768px){
+ .mobile-app .signing-dialog .sign-context{padding:10px;margin-bottom:12px}
+ .sign-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .sign-fields input,.sign-fields select{padding:8px;font-size:16px}
+ .sign-student strong,.sign-scheduled-time strong{padding:6px 8px}
+ .mobile-app .signing-dialog .signature{padding:8px}
+ .sign-stepper button{display:flex;align-items:center;text-align:left;gap:7px;min-width:0;padding:7px 8px;background:#fff;color:var(--sign-ink);border:1px solid var(--sign-border);font-size:12px}
+ .signing-dialog .sign-stepper button[aria-pressed=true]{background:#f7e8f2;color:var(--sign-ink);border-color:#c18bad}
+ .sign-step-number{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#eee1eb;color:#794a6a;font-weight:700}
+ .sign-stepper button[aria-pressed=true] .sign-step-number{background:#81406c;color:#fff}
+ .signing-dialog .sign-stepper small{display:block;color:var(--sign-muted);font-size:10px}
+ .sign-footer{display:grid;gap:9px}
+ .sign-actions{display:grid}
+ .signing-dialog .sign-actions .sign-submit-secondary:disabled{background:#fff;color:var(--sign-muted);border:1px solid var(--sign-border);opacity:.8}
+}
+
+@media(width < 768px){
+ .signing-dialog .sign-stepper button{min-height:46px}
+ .signing-dialog .sign-stepper button[aria-pressed=true]:hover:not(:disabled){background:#f7e8f2;color:#4d2940;border-color:#a86691;box-shadow:none}
+}
+.signing-dialog .sign-clear{min-height:44px}
